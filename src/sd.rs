@@ -1,6 +1,4 @@
 use cortex_m;
-#[cfg(feature = "defmt")]
-use defmt::{Format, info};
 use embedded_hal::digital::OutputPin;
 use embedded_hal::spi::SpiBus;
 
@@ -12,7 +10,7 @@ use crate::utils::crc16;
 
 
 #[derive(Debug)]
-#[cfg_attr(feature = "defmt", derive(Format))]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum SdError {
     Spi,
     Timeout,

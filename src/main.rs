@@ -16,16 +16,17 @@ mod tic;
 mod utils;
 
 #[cfg(not(feature = "defmt"))]
-use panic_halt as _;
+#[panic_handler]
+#[inline(never)]
+fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
+    loop {}
+}
 
 #[cfg(feature = "defmt")]
 use panic_probe as _;
 
 #[cfg(feature = "defmt")]
 use defmt_rtt as _;
-
-#[cfg(feature = "defmt")]
-use defmt::{debug, error, info, warn};
 
 use embassy_executor::Spawner;
 use embassy_net::{dns::DnsSocket, tcp::client::TcpClient};
@@ -79,12 +80,12 @@ async fn main(spawner: Spawner) {
     let p = embassy_stm32::init(config);
 
     #[cfg(feature = "defmt")]
-    info!("MCU initialized");
+    defmt::info!("MCU initialized");
 
     let mut board = Board::init(p);
 
     #[cfg(feature = "defmt")]
-    info!("Board initialized");
+    defmt::info!("Board initialized");
 
     Timer::after_millis(100).await;
 
@@ -113,7 +114,7 @@ async fn main(spawner: Spawner) {
 
     // let (sd_config, mut spi) = load_sd_config(spi, board.cs_sd).unwrap();
     #[cfg(feature = "defmt")]
-    info!("Configuration loaded {:?}", sd_config);
+    defmt::info!("Configuration loaded {:?}", sd_config);
 
     configure_w5500(&mut spi_dev);
     let stack = bring_up(
@@ -130,7 +131,7 @@ async fn main(spawner: Spawner) {
     Timer::after_secs(5).await;
 
     #[cfg(feature = "defmt")]
-    info!("Application ready");
+    defmt::info!("Application ready");
 
     // Spawn tasks
     spawner.spawn(outdoor::task(board.buf_usart2).unwrap());
